@@ -1,8 +1,6 @@
 # M68k-I-SBC
 
-Taking it to the next level.
-
-A minimal Motorola 68000 16/32-bit microprocessor SBC.
+_A minimal Motorola 68000 16/32-bit microprocessor SBC_
 
 ![Board image](project-5/68000sbc-front.png)
 
