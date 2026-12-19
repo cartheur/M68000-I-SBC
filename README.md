@@ -117,12 +117,16 @@ determine the source of the interrupt.
 
 ### Building it
 
+The available 68000 CPUs are in **SDIP-64** packages. Use the
+[two-layer SDIP-64 to DIP-64 adapter](SDIP-64/two-layer/README.md)
+at U3 on the frozen KiCad 5 board. The CPU plugs into the adapter's
+SDIP socket. Check pin 1 orientation and clearance before assembly.
+
 `bom.txt` contains a bill of materials. As of this writing (July 2020), all
 components are available from major distributors like [Mouser](https://mouser.com)
 and [Jameco](https://jameco.com). If purchasing 68000s from eBay, note that [vintage
 ICs are a common target of counterfeiters](https://medium.com/supplyframe-hardware/the-underground-parts-store-identifying-counterfeit-computer-chips-3020adbb01f7).
-For this project I used [Toshiba TMP68HC000P-12 chips from Jameco](https://www.jameco.com/shop/ProductDisplay?catalogId=10001&langId=-1&storeId=10001&productId=2288039) and
-they work just fine.
+The original build used the standard DIP-64 Toshiba TMP68HC000P-12.
 
 All parts are through-hole for that extra vintage feel. Note that some of the
 decoupling capacitors (C4, C5, C6, C8, and C10) are underneath ICs, so open-frame

@@ -12,6 +12,13 @@ Preserve the existing fabrication work. The legacy Makefile export targets
 refer to a different project path. Before plotting in KiCad 5, select a
 separate output directory because the PCB stores an old recovery path.
 
+The available CPUs are SDIP-64. Keep the [two-layer converter and its
+fabrication files](SDIP-64/two-layer/) separate from the KiCad 5 mainboard.
+It connects the SDIP CPU to the standard DIP-64 U3 position, pin for pin.
+Confirm the actual CPU marking and socket dimensions, dry-fit the assembly
+and check continuity and adjacent-pin isolation before power-up. The
+adapter's clean DRC report applies only to the adapter.
+
 The [Mouser parts CSV](parts/282719450.csv) lists 11 lines and 81 units.
 The calculated parts subtotal is EUR 94.55 after rounding each line to
 cents. The order includes both Abracon ACH oscillators for X2. Fit one

@@ -26,6 +26,10 @@ more time. No peripheral can extend a cycle through DTACK as wired.
 
 ## Parts to check
 
+The current build uses an [SDIP-64 to DIP-64 adapter](SDIP-64/two-layer/)
+at U3. The CPU entry below describes the original BOM. Check the marking
+on the available SDIP CPU and measure the clock at the CPU on the adapter.
+
 | Position | Documented part | Decision for 16 MHz |
 | --- | --- | --- |
 | X1 or X2 | 5 V oscillator, DIP-14 or DIP-8 | Fit only one of the overlapping footprints. Use a socket to swap frequencies with power off. Check output levels, duty cycle and loading. |
