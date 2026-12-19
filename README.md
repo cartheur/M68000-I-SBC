@@ -2,14 +2,13 @@
 
 Taking it to the next level.
 
-A minimal single-board computer based on the venerable ["Texas Cockroach"](https://youtu.be/UaHtGf4aRLs?t=2074)
-Motorola 68000 16/32-bit microprocessor.
+A minimal Motorola 68000 16/32-bit microprocessor SBC.
 
-![Board image](project/board.jpg)
+![Board image](project-5/68000sbc-front.png)
 
 ## Features
 
-- 68HC000 processor running at 12MHz
+- 68HC000 at 12 MHz, with an experimental 16 MHz option (33% higher clock rate)
 - 1MB RAM
 - 64KB ROM
 - 16550 UART providing a 5V FTDI serial port
@@ -21,30 +20,44 @@ This might be capable of running uClinux, but I haven't tried it!
 
 ## Project status
 
-The original KiCad design has been migrated to KiCad 10 and is under active
-manufacturing review. A complete two-layer Gerber/Excellon **production draft**
-is available in [fabrication/production-draft](fabrication/production-draft).
-It is not approved for ordering: the current electrical DRC report is
-**HOLD**. See [the published DRC report](fabrication/production-draft/DRC.md)
-for every blocker and its board location.
+See the [development handoff](HANDOFF.md) for the monitor build,
+[CP/M-68K port plan](os/cpm68k/README.md) and [Aeon prototypes](aeon/README.md).
+
+**The board design is frozen at KiCad 5.** Open
+[project-5/68000sbc.pro](project-5/68000sbc.pro) in KiCad 5.1.5.
+Keep the schematic and PCB in their original format.
+
+Fabrication remains **on hold**. Review the [native ERC](project-5/68000sbc.erc)
+and [native DRC](project-5/68000sbc.rpt) before manufacturing. The
+[existing fabrication package](fabrication/production-draft) preserves the
+earlier export work for comparison. Its reports describe a different revision.
+
+## Run the Aeon Essential console
+
+Install the .NET 9 SDK on your computer, then run this command from the
+repository root. No SBC hardware is required.
+
+```sh
+dotnet run --project aeon/essential
+```
+
+When `Rhodo ready` appears, type `Hello` at the `You>` prompt and press
+Enter. Type `/quit` to exit. See the [Aeon guide](aeon/README.md) for
+more examples and the native C version.
 
 ## Local workflow
 
 The required Motorola-syntax M68k assembler is vendored in
 [tools/vasm](tools/vasm), so no system-wide vasm installation is required.
-The prerequisites are `make`, a C compiler, Python 3, and the installed KiCad
-Flatpak (`org.kicad.KiCad`) for PCB validation and fabrication exports.
+The firmware build requires `make`, a C compiler and Python 3.
 
 ```sh
 make firmware      # build the local vasm tool and fizzbuzz test binary
 make rom           # build the 64 KiB ROM and two 32 KiB EEPROM images
-make drc           # publish fabrication/production-draft/drc.json and DRC.md
-make fabrication   # refresh DRC, Gerbers, Excellon drills, and drill report
 ```
 
-`make drc` is the release gate: it always regenerates the raw KiCad JSON and a
-readable Markdown report. Do not order boards until its electrical blocker
-count is zero and the Gerbers have been independently reviewed.
+Use KiCad 5 for board checks. Preserve the existing fabrication draft and
+review new exports separately before ordering.
 
 
 ## Hardware
@@ -122,7 +135,11 @@ U5 and U7, [Aries 28-526-10 low-profile ZIF sockets](https://www.jameco.com/shop
 but _barely_. The release latch may scrape against the RAM IC to its north,
 but I've found that it's not a huge deal.
 
-You can use either a full-can or half-can oscillator for X1. Note that if using
+See [Choosing a 12 MHz or 16 MHz oscillator](timing-choice.md) for CPU
+speed grades, bus timing, ROM build commands and serial settings.
+
+Fit one oscillator, either a full-can at X1 or a half-can at X2. Both
+Abracon ACH parts in the [Mouser order](parts/282719450.csv) fit X2. If using
 an oscillator with a frequency other than 12 MHz, you'll have to update the `F_CPU`
 value in the Makefile. (see below) Also note that, if using a 68HC000, the minimum
 clock frequency is 4 MHz.

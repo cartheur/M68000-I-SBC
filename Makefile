@@ -1,10 +1,12 @@
 .PHONY: tools firmware rom drc fabrication clean
 
+# Historical fabrication workflow only. The frozen project-5 board uses KiCad 5.
 KICAD_CLI ?= flatpak run --command=kicad-cli org.kicad.KiCad
 PCB       := project/68000sbc.kicad_pcb
 FAB_DIR   := fabrication/production-draft
 
 tools:
+	mkdir -p tools/vasm/obj
 	$(MAKE) -C tools/vasm CPU=m68k SYNTAX=mot
 
 firmware: tools

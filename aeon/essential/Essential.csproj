@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Engine>../baseline/animals</Engine>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Engine)/**/*.cs" />
+    <Content Include="../baseline/data/**/*"
+             Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

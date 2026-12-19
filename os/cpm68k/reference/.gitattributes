@@ -1,0 +1,7 @@
+SHA256SUMS text eol=lf
+DISK*/** -text
+*.PS -text
+*.pdf -text
+*.zip -text
+emubios.s -text
+emubios-LICENSE.txt -text

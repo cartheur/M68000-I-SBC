@@ -1,0 +1,6 @@
+# Preserve upstream bytes across Windows and Linux checkouts.
+animals/** -text
+data/** -text
+LICENSE -text
+UPSTREAM.md -text
+SHA256SUMS text eol=lf
