@@ -101,6 +101,24 @@ provide separate selects for ROM, RAM, UART, CF, and expansion; no "forbidden"
 regions should select two devices simultaneously. Unused regions must reach
 the bus-error timeout, not silently acknowledge an open bus.
 
+### RAM-capacity consequence
+
+The 68000 has a 24-bit address bus and can therefore address **16 MiB**. The
+present SBC cannot use most of that space for expansion because its partial
+decode causes ROM, RAM, UART, and CF selects to overlap. Its only clean,
+unclaimed window is `$800000-$8FFFFF`, so the practical add-on RAM limit is
+1 MiB. Together with the 1 MiB fitted on the SBC, that gives 2 MiB of physical
+RAM on the current design.
+
+The new controller removes that artificial limit. Reserve explicit regions
+for boot ROM and I/O, then assign the remaining non-overlapping address space
+to RAM. For example, retaining ROM at `$000000-$00FFFF`, CF at `$900000`, and
+the UART at `$A00000` leaves almost the whole 16 MiB space available for RAM
+or expansion. The exact RAM ceiling must be chosen with the RAM devices and
+decode granularity, but it is no longer constrained to a single 1 MiB window.
+All address ranges must be fully decoded so that an access has exactly one
+target or produces the bounded `/BERR` response.
+
 ## Firmware consequences
 
 - The monitor's existing memory-mapped ROM, RAM, UART, and CF addresses can

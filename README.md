@@ -30,7 +30,8 @@ and [native DRC](project-5/68000sbc.rpt) before manufacturing. The
 [existing fabrication package](fabrication/production-draft) preserves the
 earlier export work for comparison. Its reports describe a different revision.
 For the next board revision, see the
-[decoded `/DTACK` and peripheral-wait-state proposal](design/FUTURE-SBC-DTACK-PROPOSAL.md).
+[decoded `/DTACK` and peripheral-wait-state proposal](design/FUTURE-SBC-DTACK-PROPOSAL.md)
+and the [Rhodo/SBC development timeline](design/RHODO-SBC-DEVELOPMENT-TIMELINE.md).
 
 ## Run the Aeon Essential console
 
