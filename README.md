@@ -29,6 +29,8 @@ Fabrication remains **on hold**. Review the [native ERC](project-5/68000sbc.erc)
 and [native DRC](project-5/68000sbc.rpt) before manufacturing. The
 [existing fabrication package](fabrication/production-draft) preserves the
 earlier export work for comparison. Its reports describe a different revision.
+For the next board revision, see the
+[decoded `/DTACK` and peripheral-wait-state proposal](design/FUTURE-SBC-DTACK-PROPOSAL.md).
 
 ## Run the Aeon Essential console
 
@@ -149,6 +151,16 @@ Abracon ACH parts in the [Mouser order](parts/282719450.csv) fit X2. If using
 an oscillator with a frequency other than 12 MHz, you'll have to update the `F_CPU`
 value in the Makefile. (see below) Also note that, if using a 68HC000, the minimum
 clock frequency is 4 MHz.
+
+### X2 half-can oscillator socket
+
+For the half-size DIP oscillator, use **X2** and fit an 8-pin, 0.3-inch-wide
+machined-pin DIP socket. This permits a 12 MHz bring-up oscillator and a
+16 MHz qualified oscillator to be exchanged with power off; leave X1 empty.
+The Abracon ACH pin positions are: pin 1 tri-state enable/NC, pin 4 case
+ground, pin 5 clock output, and pin 8 +5 V. The SBC connects pins 4, 5, and
+8; pin 1 is unused. Align the oscillator's pin-1 mark with the socket/PCB
+pin-1 mark before insertion.
 
 The 44-pin IDE header accepts a CompactFlash adapter board such as [this one](https://www.amazon.com/gp/product/B07Y2MTS13), available from Amazon and other vendors.
 

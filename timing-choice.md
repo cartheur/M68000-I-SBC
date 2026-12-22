@@ -92,6 +92,27 @@ verify hold time and bus turnaround separately. A positive read margin
 is only one part of qualification. If a device needs extra cycles, stay at
 12 MHz, select a faster device or redesign DTACK to insert wait states.
 
+## Preliminary memory and CompactFlash qualification
+
+These conclusions are from the downloaded component data sheets. They are
+pre-bench results, not a substitute for observing the assembled board.
+
+| Device | 16 MHz assessment | Evidence and remaining check |
+| --- | --- | --- |
+| U4, U6: `AS6C4008-55PCN` SRAM | **Pass, with substantial margin.** | The SRAM is specified for 55 ns address/chip-enable access and 30 ns output-enable access at 5 V. The CPU's 16.67 MHz timing grade makes an address valid no later than 30 ns after clock low; even using 250 ns for a 16 MHz four-clock cycle and a 5 ns CPU data setup allowance leaves about 160 ns before board skew. Its 55 ns write cycle, 45 ns write pulse, and 25 ns data overlap requirements are also comfortably below the CPU bus timing. Still run the monitor's full RAM test and repeat it after cold starts. |
+| U5, U7: `AT28C256-15PU` EEPROM | **Conditional pass; bench-test required.** | The exact `-15` speed grade has 150 ns address/chip-enable access and 70 ns output-enable access at 4.5–5.5 V. At 16 MHz, the address path gives approximately 65 ns gross read margin before board skew; using the CPU's 16.67 MHz limit gives roughly 55 ns. A23 selects the EEPROM directly, while output enable passes through board logic, so address access is the limiting path. Program and verify each EEPROM off-board, then test repeated cold boots and ROM reads at 16 MHz. Do not accept a plain `AT28C256` whose marking does not include `-15`. |
+| 256 MB Three Colour Dogfish CF Type I | **Capacity/interface fit; timing unqualified and at risk.** | The product is sold as a 50-pin Type I CompactFlash card preformatted FAT16, so its capacity and connector type suit J4/True IDE. The card's own timing data sheet is not available. More importantly, the SBC holds DTACK asserted and does not route CF `IORDY`, so it cannot lengthen an ATA/CF PIO transfer. The ROM performs direct status-register and data-register reads. Generic CF True IDE PIO mode 0 requires a 165 ns data strobe (290 ns for an 8-bit register) and a 600 ns cycle; the 68000's 16 MHz read strobe can be about 125 ns. Do not call the CF path qualified until it has passed the bench sequence below. |
+
+For the CF card, do not rely on the seller's factory format or boot loader.
+With a host reader, create one primary FAT16 partition with 512-byte sectors,
+then copy small known files. On the SBC, test in this order: card detection,
+`.I`, `.L`, `.H` on a known file, repeated reset/power-cycle reads, and only
+then `STARTUP.BIN`. The present ROM is read-only for CF, so write endurance is
+not part of initial SBC testing. If status or sector reads are intermittent at
+16 MHz, stop rather than trusting the result: the corrective route is a
+verified faster PIO configuration only if the card and hardware meet it, or a
+hardware DTACK/IORDY wait-state redesign.
+
 ## Build the matching monitor
 
 From the repository root, force a rebuild when switching clocks. Make
