@@ -20,8 +20,8 @@ is roughly 15 MiB of XML/AIML and will not be loaded wholesale on the board.
 
 | Area | First-release decision |
 | --- | --- |
-| CPU and RAM | 68000 at the fitted clock rate; 1 MiB installed RAM, with a 64 KiB Rhodo Essential budget. |
-| Console | FTDI serial terminal at 57600 baud, 8N1. |
+| CPU and RAM | Toshiba TMP68HC000N-16(U) at 16 MHz; 1 MiB installed RAM, with a 64 KiB Rhodo Essential budget. |
+| Console | FTDI serial terminal at 38400 8N1, after replacing U8 with the validated SC16C550BIN40 or implementing a separate 8 MHz UART clock. |
 | Program loading | Start by serial-loading a flat binary at `$E00100`; use `STARTUP.BIN` only after manual loading succeeds. |
 | Rules | Small, reviewed, compiled rule table; no XML parser on the SBC. |
 | Session state | Input, previous reply, topic, and one name/value kept in RAM only. Reset clears them. |
@@ -42,8 +42,12 @@ do not make the CF card or a large Aeon binary the first hardware test.
 2. Install and inspect passive parts, connectors, switches, LEDs, and sockets
    first. Confirm diode, LED, electrolytic-capacitor, and RN1 pin-1
    orientation before inserting ICs.
-3. Fit exactly one oscillator: X1 **or** X2, never both. Use the 12 MHz option
-   for initial bring-up.
+3. Fit exactly one oscillator: X1 **or** X2, never both. The selected CPU is
+   a Toshiba `TMP68HC000N-16(U)`, rated for the 16 MHz configuration. First
+   replace the `TL16C550BN(U)` with the validated `SC16C550BIN40` (or
+   implement a separate 8 MHz UART clock), then follow the component and
+   board-level timing checks in
+   [the timing decision](../timing-choice.md).
 4. With no ICs fitted, use a current-limited 5 V supply and check for a short
    between VCC and ground. Then verify the supply voltage at each IC socket.
 5. Fit and test the logic, ROMs, CPU, and RAM in stages. Power off before
@@ -54,10 +58,16 @@ do not make the CF card or a large Aeon binary the first hardware test.
 
 ### Host and firmware preparation
 
-1. On the development computer, run `make firmware` and `make rom` before
-   programming EEPROMs. Archive the generated image hashes and verify both
-   EEPROMs with programmer readback after programming.
-2. Prepare a 5 V TTL FTDI serial adapter and terminal profile at 57600 8N1.
+1. On the development computer, run `make firmware`. Do not build/program a
+   16 MHz serial ROM until the UART-clock solution in
+   [the timing decision](../timing-choice.md) is complete. With the validated
+   direct-16-MHz `SC16C550BIN40`, build it with
+   `make -B rom F_CPU=16000000 BAUD=38400` and set `BAUD = 38400` in
+   `code/serload.py` before using the serial loader.
+   Archive the generated image hashes and verify both EEPROMs with programmer
+   readback after programming.
+2. Prepare a 5 V TTL FTDI serial adapter. Use the terminal rate matching the
+   qualified ROM (38400 8N1 for the direct-16-MHz-UART configuration).
    Do not substitute a ±12 V RS-232 adapter directly.
 3. Run the existing host-only Aeon console and native C tests now. This proves
    the reference behaviour and the development environment without involving
@@ -85,8 +95,11 @@ Do not start target development until each check below passes.
 2. Build the ROM images with `make rom`, program the two EEPROMs, and verify
    programmer readback. `rom-u.bin` is the even-address/D15–D8 image and
    `rom-l.bin` is the odd-address/D7–D0 image.
-3. Connect an FTDI serial adapter and confirm that reset shows the ROM monitor
-   banner and a passing RAM test at 57600 8N1.
+3. Once the UART clock is qualified, connect an FTDI serial adapter and confirm
+   that reset shows the ROM monitor banner and a passing RAM test at the
+   matching terminal rate. Qualify the 16 MHz clock,
+   EEPROM reads, SRAM reads/writes, UART, and CompactFlash timing before
+   accepting it as the working configuration.
 4. Build and serial-run the included FizzBuzz test. This proves the CPU, RAM,
    UART, monitor loader, and return path before C or Aeon work begins.
 5. Install the CompactFlash adapter with pin 1 verified, use a disposable

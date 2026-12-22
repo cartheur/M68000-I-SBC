@@ -1,9 +1,10 @@
 # Choosing a 12 MHz or 16 MHz oscillator
 
-**Use 12 MHz for initial bring-up.** Treat 16 MHz as an experimental
-configuration until the CPU, memory and peripheral timings have been checked
-on the assembled board. The 16 MHz monitor builds successfully. Hardware
-operation at that frequency remains unverified.
+The chosen `TMP68HC000N-16(U)` supports the intended **16 MHz CPU clock**.
+However, do **not** fit a 16 MHz oscillator and expect serial operation with
+the installed `TL16C550BN(U)`: its data sheet limits its baud-generator clock
+input to 8 MHz.  The board routes the oscillator directly to that UART input.
+Resolve the UART-clock issue below before 16 MHz bring-up.
 
 ## What changes at 16 MHz?
 
@@ -33,14 +34,42 @@ on the available SDIP CPU and measure the clock at the CPU on the adapter.
 | Position | Documented part | Decision for 16 MHz |
 | --- | --- | --- |
 | X1 or X2 | 5 V oscillator, DIP-14 or DIP-8 | Fit only one of the overlapping footprints. Use a socket to swap frequencies with power off. Check output levels, duty cycle and loading. |
-| U3 | Toshiba TMP68HC000P-12 | Replace with a pin-compatible 5 V CPU rated for at least 16 MHz. The [specified CPU](https://www.jameco.com/z/TMP68HC000P-12-Toshiba-CMOS-CPU-Microprocessor-32-Bit-12-5-MHz-DIP-64_2288039.html) is rated for 12.5 MHz. |
+| U3 | Toshiba `TMP68HC000N-16(U)` | Selected 5 V CPU, rated for the 16 MHz configuration. |
 | U4, U6 | [AS6C4008-55PCN](datasheets/AS6C4008.pdf), 55 ns SRAM | Promising for reads. Verify write pulse width, setup and hold as well. |
 | U5, U7 | [AT28C256-15](datasheets/AT28C256.pdf), 150 ns EEPROM | Check address, chip-enable and output-enable paths separately. Use faster compatible parts if the margin is insufficient. |
 | U1, U2 | 74HC139 and [74HC14](datasheets/sn74hc14.pdf) | Include the propagation delay of each gate on the relevant signal path. |
-| U8 | TL16C550 in the [parts list](project-5/bom.txt) | Check the exact suffix. The [TI TL16C550C datasheet, section 5.7](https://www.ti.com/lit/ds/symlink/tl16c550c.pdf) specifies 16 MHz maximum at 5 V and at least 25 ns each for clock high and low. Check oscillator tolerance at that limit. |
+| U8 | Toshiba `TL16C550BN(U)` | **Blocker at a direct 16 MHz clock.** The downloaded `TL16C550BN` data sheet, “programmable baud generator,” specifies XIN from dc to **8 MHz**. Replace it with the validated `SC16C550BIN40`, or use a separate 8 MHz UART clock. |
 | J4 | CompactFlash in True IDE mode | Verify read and write strobes and recovery time for the particular card. |
 
 ## How to check the timing margin
+
+### UART clock resolution required
+
+Choose one before programming a 16 MHz ROM:
+
+1. Replace U8 with the validated `SC16C550BIN40` (NXP/Philips), or with a
+   separately verified equivalent. The downloaded
+   [SC16C550BIN40 data sheet](datasheets/SC16C550BIN40.PDF) specifies a
+   40-pin, 600-mil DIP and states pin compatibility with the TL16C550. Its
+   DIP40 assignments match the SBC U8 socket: data pins 1–8; RX/TX 10/11;
+   CS0–CS2 12–14; XTAL1/XTAL2 16/17; write 18/19; read 21/22; address strobe
+   25; A2–A0 26–28; interrupt 30; reset 35; ground 20; and +5 V 40.
+   It accepts an **external** clock up to 48 MHz at 5 V, so the board's
+   direct 16 MHz oscillator at pin 16 is within specification. The data
+   sheet's separate 24 MHz limit applies to a crystal oscillator, not this
+   driven-clock arrangement. Fit the replacement with pin 1 correctly
+   oriented.
+2. Keep the TL16C550BN and provide it an 8 MHz clock while the CPU receives
+   16 MHz. This requires isolating U8 pin 16 from the present oscillator net
+   (trace cut or lifted pin) and adding a clean divide-by-two clock circuit.
+   It is a rework, not a setting change.
+
+The ROM currently derives the UART divisor from `F_CPU`. With the direct
+16 MHz `SC16C550BIN40` replacement, this remains correct: 38,400 baud uses
+divisor 26 and no firmware change is needed. A divided UART clock instead
+requires a small firmware build change to use a separate `UART_CLK` value.
+Until one of these options is completed, the 16 MHz serial monitor is not a
+valid test configuration.
 
 The 250 ns cycle includes address generation and data sampling. The EEPROM
 has less than 250 ns to deliver data. For example, A23 drives chip enable
@@ -71,7 +100,7 @@ These commands override the [defaults](code/Makefile) for one build.
 Each build writes the same output names, so keep the two sets labelled.
 
 ```sh
-# Experimental 16 MHz configuration
+# After fitting the validated SC16C550BIN40 (or equivalent)
 make -B rom F_CPU=16000000 BAUD=38400
 
 # Restore the 12 MHz configuration
@@ -92,21 +121,25 @@ Reproduce the following table with `python3 code/baudrate.py 16000000`.
 | **38,400** | **26** | **38,461.54** | **0.16%** |
 | 19,200 | 52 | 19,230.77 | 0.16% |
 
-Set the terminal to **38,400 8N1** for the experimental ROM. The
+With the direct-16-MHz `SC16C550BIN40` replacement and that ROM, set the
+terminal to **38,400 8N1**. The
 [serial loader](code/serload.py) hardcodes `BAUD = 57600`. Change it to
 `38400` before using `make load` with that ROM and restore it for the
-12 MHz setup. The Makefile override alone does not configure the loader.
+12 MHz setup. The Makefile override alone does not configure the loader. Do
+not use this 16 MHz command with the TL16C550BN connected directly to XIN.
 
 ## Bench acceptance checklist
 
-1. Establish a working 12 MHz baseline with the matching ROM. Record CPU,
-   UART, oscillator and memory markings and the CompactFlash model.
-2. With power off, fit the qualified CPU, one 16 MHz oscillator and the
-   matching EEPROM pair. Measure clock high and low times at U3 and U8.
+1. Record CPU, UART, oscillator and memory markings and the CompactFlash
+   model. Resolve the U8 clock arrangement before installing a 16 MHz
+   oscillator.
+2. With power off, fit the qualified CPU, one 16 MHz oscillator, a qualified
+   UART-clock solution, and the matching EEPROM pair. Measure clock high and
+   low times at U3 and U8.
 3. Check repeated cold starts and resets. Measure ROM reads at the CPU
    pins, then exercise SRAM reads and writes across both byte lanes.
 4. Test sustained serial transfers, BREAK recovery and the serial loader.
    Compare repeated CompactFlash reads against a known image. Use disposable
    media for write tests when a write driver is available.
-5. Record the measured margins and test results. Keep 12 MHz as the default
-   until all required devices pass at 16 MHz.
+5. Record the measured margins and test results. Do not accept the 16 MHz
+   configuration until all required devices, including the UART, pass.

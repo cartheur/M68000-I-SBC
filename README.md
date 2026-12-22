@@ -105,6 +105,10 @@ A 2mm pitch 44-pin IDE connector is provided for storage devices. This is
 intended for CompactFlash card adapters (operating in 16-bit True IDE mode) but
 may also work with parallel ATA hard disks. (not tested)
 
+The J5/J6 expansion pads expose the 68000 bus for carefully decoded 5 V
+prototype peripherals. See the [Vector-board expansion concept](design/VECTOR-BOARD-EXPANSION-CONCEPT.md)
+before attaching an external board.
+
 
 ### Interrupts
 
