@@ -145,3 +145,7 @@ The first release is complete when both builds reproduce the agreed test
 conversations, rejected input leaves memory intact and quitting returns
 to the monitor. A [CP/M-68K port](../os/cpm68k/README.md) can later add
 personality files and saved sessions without changing the engine.
+
+For the hardware-gated implementation sequence, CompactFlash packaging, and
+the later CF-backed personality approach, see the
+[Rhodo Essential development plan](RHODO-ESSENTIAL-DEVELOPMENT-PLAN.md).
