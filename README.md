@@ -111,6 +111,8 @@ may also work with parallel ATA hard disks. (not tested)
 The J5/J6 expansion pads expose the 68000 bus for carefully decoded 5 V
 prototype peripherals. See the [Vector-board expansion concept](design/VECTOR-BOARD-EXPANSION-CONCEPT.md)
 before attaching an external board.
+The [LED PWM expansion board proposal](design/LED-PWM-EXPANSION-BOARD.md)
+describes a program-controlled, independent LED brightness output.
 
 
 ### Interrupts
