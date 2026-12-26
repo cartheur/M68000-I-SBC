@@ -2,8 +2,10 @@ Ref     Part                                            Distributor SKU
 ----------------------------------------------------------------------------------------------------------
 C1-C10  0.1uF decoupling capacitor (ceramic/monolithic)
 C11,C12 10uF electrolytic capacitor, 16V+
-D1-D2   1N5817 Schottky diode (1N4148 also works)
-D3-D6   5mm LED (your choice of color)
+D1-D2   Low-drop diodes; selection and validation pending (see
+        ../design/RESET-HALT-DIODE-ASSEMBLY.md)
+D3-D5   5mm LEDs: power green, status yellow, disk blue
+D6      Red HALT LED; leave unfitted pending R7 decision
 J1      USB-B PCB-mount right-angle connector           Jameco 2096245
 J2      6-position 0.1" male right-angle header
 J3      (optional) 7-position 0.1" header
@@ -11,7 +13,10 @@ J4      2x22 2mm header
 JP1     3-position 0.1" male straight header + jumper
 R1,R2   10k resistor, 1/4W
 R3      1k resistor, 1/4W
-R4-R7   Resistors for LEDs D3-D6 (330/1k)
+R4      27k resistor, disk LED D5 (blue)
+R5      1k resistor, status LED D4 (yellow)
+R6      750 ohm resistor, power LED D3 (green)
+R7      Leave unfitted; 6.8k proposed for halt LED D6
 RN1     10k bussed resistor network (SIP-7)
 SW1,SW2 6mm tactile switch
 U1      74HC139 dual 2-to-4 line decoder (DIP-16)
@@ -21,6 +26,11 @@ U4,U6   AS6C4008-55PCN 512Kx8 static RAM (DIP-32)       Jameco 242448           
 U5,U7   AT28C256 32Kx8 EEPROM (DIP-28)                  Jameco 74843            Mouser 556-AT28C25615PU
 U8      TL16C550 UART (DIP-40)                          Jameco 288809
 X1      5V oscillator (DIP-8 or DIP-14)
+
+LED assembly choice: R4-R6 were selected for visually equal brightness
+with the specified LED colours. R7 was originally chosen as 600 ohms for
+brightness; 6.8k is proposed to reduce the HALT signal load. Verify the
+brightness on the assembled, powered board; it depends on the actual LEDs.
 
 Optional peripherals
 --------------------
