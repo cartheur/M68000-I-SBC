@@ -74,6 +74,26 @@ A more practical design is **eight pairs of 1M × 8 SRAMs**. Each pair provides 
 
 So, don’t just buy a single “16 MB SRAM” chip: for this setup, plan on a banked arrangement of paired chips and address decoding.
 
+For **Essential Aeon**, first bring up and test the existing 1 MiB board at
+12 MHz, then measure the target program's code, rules, state, stack, response
+time, and rule coverage. Its initial 64 KiB total-memory budget is a design
+target, not a measured requirement. A larger personality and longer context
+may benefit from more memory, but the roughly 15 MiB of reference XML/AIML
+cannot simply be assumed to fit alongside an interpreter and working data.
+
+A practical next step is a separate 1 MiB RAM expansion at
+`$800000–$8FFFFF`, yielding 2 MiB of physical RAM in two separate windows.
+It needs its own decode, byte-lane controls and zero-wait-state timing
+validation; the monitor does not automatically manage or test it. See the
+[expansion concept](design/VECTOR-BOARD-EXPANSION-CONCEPT.md) and
+[Essential development plan](aeon/RHODO-ESSENTIAL-DEVELOPMENT-PLAN.md).
+If measured needs justify more, use them to size a revised, fully decoded
+board. The 68000 has 16 MiB of address space, not 16 MiB of additional RAM:
+ROM and memory-mapped I/O also need addresses, so using a full 16 MiB of RAM
+requires an overlay or bank switching rather than all devices being visible
+simultaneously. The eight-pair proposal above is therefore a new memory
+architecture, not a drop-in expansion for the present board.
+
 ### Memory map
 
 Due to the minimal address decoding circuitry, accessing certain memory regions
