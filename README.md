@@ -66,6 +66,13 @@ review new exports separately before ordering.
 The 68k nano hardware is simple and straightforward. It can be built on a
 breadboard (though there may be stability issues at higher clock speeds).
 
+### Maximizing RAM
+
+To reach the full **16 MB**, you need **8M × 16 bits of SRAM**—that is, two 8M × 8 chips, one for each byte lane. Those high-capacity chips are uncommon, especially in 5 V parts compatible with a classic 68000 board.
+
+A more practical design is **eight pairs of 1M × 8 SRAMs**. Each pair provides 2 MB, for 16 MB total; address-decoding logic selects which pair responds to each part of the 68000’s address space. For example, ISSI lists a 5 V, 1M × 8 asynchronous SRAM, the **IS62C10248AL**. Check its access time against your board’s timing, and make sure the decoder uses the 68000’s upper/lower data strobes for byte accesses.
+
+So, don’t just buy a single “16 MB SRAM” chip: for this setup, plan on a banked arrangement of paired chips and address decoding.
 
 ### Memory map
 
