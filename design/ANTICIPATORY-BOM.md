@@ -198,11 +198,11 @@ integration. GA144 is a 1.8 V QFN-88 part, requiring a properly laid-out board
 and an assembly plan; do not wire-wrap the GA144 itself.
 
 | Qty. | Item / minimum specification | Why | Purchase gate |
-| ---: | --- | --- |
+| ---: | --- | --- | --- |
 | 1–2 | GA144A12, QFN-88, traceable source | Renderer/control fabric plus spare policy | Confirm availability, package handling and bring-up route. |
 | 1 | GA144 evaluation/breakout board **or** professionally assembled bring-up PCB | Power, reset, boot and diagnostics | No hand-wired direct bus connection. |
 | 1 set | Dedicated 1.8 V regulator, sequencing/reset, filtering and measurement points | GA144 power domain | Rail current, noise, thermal and reset plan reviewed. |
-| 1 set | Direction-controlled 1.8 V <-> 5 V level translators | Every GA144/TTL and GA144/bridge crossing | Ten SN74LVC8T245DWR in the proposed basket; qualify voltage levels, direction, delay, reset and trace length for each use. |
+| 1 set | Direction-controlled 1.8 V ↔ 5 V level translators | Every GA144/TTL and GA144/bridge crossing | Ten SN74LVC8T245DWR in the proposed basket; qualify voltage levels, direction, delay, reset and trace length for each use. |
 | 1 set | Reset-default pull resistors and output-enable isolation | Safe inactive external drivers | Required before connecting any SRAM or host signals. |
 | 1 | Narrow bridge connector pair / FIFO interface components | Bounded command/completion plane | Protocol, pinout and CDC method frozen. |
 | 1 set | Render-memory prototype (qualified SRAM first, or separate SDRAM path) | Assets and render state, separate from line SRAM | Memory choice remains open; do not assume common live scan-out store. |
